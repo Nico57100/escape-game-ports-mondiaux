@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape Game — Les Ports Mondiaux</title>
+<style>
+  :root{--bleu:#0d3b66;--bleu2:#1d6fa5;--sable:#f4f1ea;--or:#e0a458;--ok:#2a9d8f;--ko:#b23a48}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Georgia,'Times New Roman',serif;background:var(--sable);color:#1b1b1b;line-height:1.55}
+  header{background:var(--bleu);color:#fff;padding:28px 20px;text-align:center}
+  header h1{margin:0;font-size:1.9rem;letter-spacing:.5px}
+  header p{margin:8px 0 0;opacity:.85;font-size:.95rem}
+  .wrap{max-width:980px;margin:0 auto;padding:20px}
+  .card{background:#fff;border-radius:10px;padding:22px;margin-bottom:20px;box-shadow:0 2px 10px rgba(13,59,102,.09);border-top:5px solid var(--bleu2)}
+  .card h2{margin-top:0;color:var(--bleu);font-size:1.25rem}
+  .card h3{color:var(--bleu2);font-size:1rem;margin-bottom:6px}
+  table{border-collapse:collapse;width:100%;margin:10px 0;font-family:Arial,Helvetica,sans-serif;font-size:.88rem}
+  th,td{border:1px solid #cdd6df;padding:6px 8px;text-align:left}
+  th{background:#e8eef4;color:var(--bleu)}
+  .bar{display:inline-block;height:14px;background:var(--bleu2);vertical-align:middle}
+  .doc{background:#f8f6f0;border-left:4px solid var(--or);padding:12px 14px;font-family:Arial,Helvetica,sans-serif;font-size:.88rem;margin:8px 0}
+  .doc.small{font-size:.82rem}
+  input[type=text]{padding:9px;border:2px solid #c3ccd6;border-radius:6px;font-size:1rem;font-family:inherit;width:100%;max-width:340px}
+  .btn{background:var(--bleu2);color:#fff;border:0;padding:10px 20px;border-radius:6px;font-size:1rem;cursor:pointer;font-family:inherit}
+  .btn:hover{background:var(--bleu)}
+  .fb{margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:.88rem;min-height:1.2em}
+  .fb.ok{color:var(--ok);font-weight:bold}
+  .fb.ko{color:var(--ko)}
+  .hint{display:none;background:#fff8e7;border-left:4px solid var(--or);padding:10px 12px;margin-top:10px;font-family:Arial,Helvetica,sans-serif;font-size:.85rem}
+  .hint button,.btn.ghost{background:#fff;color:var(--bleu2);border:1px solid var(--bleu2);padding:6px 14px;font-size:.85rem}
+  .locked{opacity:.45;pointer-events:none}
+  .flag{display:inline-block;background:#e8eef4;border:1px dashed var(--bleu);border-radius:6px;padding:6px 12px;margin:6px 8px 0 0;font-family:monospace;font-size:1rem;letter-spacing:2px}
+  .timer{position:sticky;top:0;z-index:5;background:var(--bleu);color:#fff;text-align:center;padding:8px;font-family:Arial,Helvetica,sans-serif;font-size:1rem;letter-spacing:1px}
+  .timer b{font-size:1.15rem}
+  .win{display:none;background:#e7f5f2;border:2px solid var(--ok);border-radius:8px;padding:16px;margin-top:12px;text-align:center}
+  ol{padding-left:22px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:700px){.grid{grid-template-columns:1fr}header h1{font-size:1.4rem}}
+  .badge{display:inline-block;background:var(--or);color:#3b2400;font-family:Arial,sans-serif;font-size:.75rem;font-weight:bold;padding:2px 9px;border-radius:10px;vertical-align:middle;margin-left:6px}
+  footer{text-align:center;font-size:.8rem;color:#6b7885;padding:10px 20px 30px;font-family:Arial,sans-serif}
+</style>
+</head>
+<body>
+<div class="timer">Mission commencée &nbsp;<b id="clk">60:00</b>&nbsp; — temps restant avant la soutenance du rapport</div>
+
+<header>
+  <h1>Escape Game — Les Ports Mondiaux</h1>
+  <p>Mission « Hub du Détroit » : reconstituez le système portuaire mondial en 60 minutes</p>
+</header>
+
+<div class="wrap">
+
+<div class="card">
+  <h2>Briefing de la mission</h2>
+  <p>Vous êtes l'équipe <strong>Analystes Portuaires Junior</strong>. Votre tutrice a verrouillé son rapport final : il manque les 5 verrous qui décrivent l'organisation d'un grand port mondial. Chaque verrou s'ouvre avec un <strong>mot de passe</strong> que vous devez déduire en analysant les documents fournis (cartes, statistiques, textes).</p>
+  <p>Vous pouvez demander des <strong>indices</strong> à tout moment : ils ne donnent jamais la réponse, ils vous disent seulement où regarder.</p>
+  <p>Écrivez les mots de passe en <strong>minuscules</strong>, sans accent, sans espace. Chaque verrou validé vous rapporte une <strong>lettre-clé</strong> : assemblez les 5 lettres pour ouvrir le coffre final.</p>
+  <p><em>Supports fournis : 1 planche de documents (cartes, statistiques, extraits de textes) — à lire collectivement.</em></p>
+</div>
+
+<!-- ===================== VERROU 1 ===================== -->
+<div class="card" id="c1">
+  <h2>Verrou 1 — La zone d'échange avec l'arrière-pays <span class="badge" id="b1">non validé</span></h2>
+  <p>En tête du rapport : « Tout grand port mondial est d'abord une ___, c'est-à-dire une zone aménagée où les marchandises passent d'un mode de transport à un autre (le navire → le train ou le camion) et où l'on stocke avant redistribution vers l'intérieur des terres. »</p>
+
+  <div class="doc">
+    <h3>Document A — Schéma d'un terminal à conteneurs (plan simplifié)</h3>
+    <pre style="font-family:monospace;font-size:.82rem;margin:6px 0;white-space:pre-wrap">
+  [MER]  quai ── portiques ── parc de conteneurs ── voie ferrée ── [ARRIÈRE-PAYS]
+          │                      │                    │
+       navire porte-conteneurs   stockage      train / camion
+                                 empilage      → villes de l'intérieur
+    </pre>
+  </div>
+
+  <div class="doc">
+    <h3>Document B — Vocabulaire professionnel (extraits)</h3>
+    <ul style="margin:6px 0">
+      <li><b>Terminal à conteneurs</b> : installation spécialisée dans la manutention des boîtes. — ≠ réponse</li>
+      <li><b>Baie portuaire</b> : espace d'eau abrité par la côte où les navires viennent s'amarrer.</li>
+      <li><b>Darse</b> : bassin creusé à l'intérieur du port, bordé de quais.</li>
+      <li><b>Tirant d'eau</b> : hauteur d'eau disponible ; un tirant de 17 m accepte tous les porte-conteneurs actuels.</li>
+    </ul>
+  </div>
+
+  <div class="doc">
+    <h3>Document C — Statistiques du port-test (année N)</h3>
+    <table>
+      <tr><th>Flux sortants du port</th><th>Millions de tonnes</th><th>Mode utilisé</th></tr>
+      <tr><td>Vrac liquide (pétrole raffiné)</td><td>48</td><td>oléoduc</td></tr>
+      <tr><td>Conteneurs</td><td>62</td><td>26 par train, 36 par camion</td></tr>
+      <tr><td>Vrac solide (céréales)</td><td>19</td><td>barge fluviale</td></tr>
+      <tr><td>Véhicules roulants (ro-ro)</td><td>11</td><td>camion / autoroute</td></tr>
+      <tr><th>Total sortant</th><th>140</th><th></th></tr>
+    </table>
+    <p class="small">Remarque de la tutrice : « Regarde où vont les marchandises APRÈS le port : rien ne s'arrête au quai. »</p>
+  </div>
+
+  <p><label>Mot de passe du verrou 1 :<br><input type="text" id="i1" placeholder="un seul mot"></label></p>
+  <p><button class="btn" onclick="chk(1)">Valider le verrou 1</button>
+     <button class="btn ghost" onclick="show(1)">Demander un indice</button></p>
+  <div class="fb" id="f1"></div>
+  <div class="hint" id="h1"><b>Indice 1 :</b> Cherchez le mot qui désigne la partie du territoire située derrière le port, celle qu'il dessert et alimente en marchandises. Ce n'est ni « terminal », ni « quai », ni « port » : c'est le mot que les géographes utilisent pour la zone intérieure reliée au port par le fer et la route.</div>
+</div>
+
+<!-- ===================== VERROU 2 ===================== -->
+<div class="card" id="c2">
+  <h2>Verrou 2 — Le premier port à conteneurs au monde <span class="badge" id="b2">non validé</span></h2>
+  <p>« Le port-test concentre ___ des échanges de conteneurs de la planète : c'est le premier port à conteneurs du monde depuis plus de dix ans. »</p>
+
+  <div class="doc">
+    <h3>Document D — Classement mondial des ports à conteneurs (millions d'EVP, année N)</h3>
+    <table>
+      <tr><th>Rang</th><th>Port</th><th>Pays</th><th>Trafic (M EVP)</th><th>Évolution / N-1</th></tr>
+      <tr><td>1</td><td>Shanghai</td><td>Chine</td><td>49,3</td><td>+3,5 %</td></tr>
+      <tr><td>2</td><td>Singapour</td><td>Singapour</td><td>39,0</td><td>+2,1 %</td></tr>
+      <tr><td>3</td><td>Ningbo-Zhoushan</td><td>Chine</td><td>35,3</td><td>+5,0 %</td></tr>
+      <tr><td>4</td><td>Shenzhen</td><td>Chine</td><td>30,0</td><td>+1,8 %</td></tr>
+      <tr><td>5</td><td>Qingdao</td><td>Chine</td><td>28,7</td><td>+4,2 %</td></tr>
+      <tr><td>6</td><td>Busan</td><td>Corée du Sud</td><td>23,2</td><td>+1,2 %</td></tr>
+      <tr><td>7</td><td>Rotterdam</td><td>Pays-Bas</td><td>14,5</td><td>−2,0 %</td></tr>
+      <tr><td>8</td><td>Dubaï (Jebel Ali)</td><td>Émirats arabes unis</td><td>14,1</td><td>+3,0 %</td></tr>
+    </table>
+    <p class="small">Source : rapport de recherche (données compilées, arrondies).</p>
+  </div>
+
+  <div class="doc">
+    <h3>Document E — Extrait de presse économique</h3>
+    <p>« Le port chinois a de nouveau pulvérisé son record en dépassant 49 millions de boîtes traitées en un an. Ses 125 km de quais s'étirent sur l'estuaire du Yangzi Jiang, l'axe fluvial qui irrigue tout le bassin industriel de l'est de la Chine. Avec ses voisins de la même région, il forme le premier ensemble portuaire du monde. »</p>
+  </div>
+
+  <p><label>Mot de passe du verrou 2 :<br><input type="text" id="i2" placeholder="nom du port, un seul mot"></label></p>
+  <p><button class="btn" onclick="chk(2)">Valider le verrou 2</button>
+     <button class="btn ghost" onclick="show(2)">Demander un indice</button></p>
+  <div class="fb" id="f2"></div>
+  <div class="hint" id="h2"><b>Indice 2 :</b> Ne confondez pas le plus grand port d'Europe (Rotterdam, Pays-Bas) avec le premier port mondial. Lisez le tableau ligne 1, puis vérifiez avec le texte qui parle d'un estuaire et d'un record de 49 millions de boîtes : c'est un port chinois, et son nom est aussi celui de la plus grande ville du pays.</div>
+</div>
+
+<!-- ===================== VERROU 3 ===================== -->
+<div class="card" id="c3">
+  <h2>Verrou 3 — L'unité de mesure du trafic conteneurisé <span class="badge" id="b3">non validé</span></h2>
+  <p>« Le verrou 2 a été classé en ___, l'unité universelle du trafic conteneurisé. Elle correspond à un conteneur standard de 20 pieds, long d'environ 6 mètres. »</p>
+
+  <div class="doc">
+    <h3>Document F — Fiche technique des conteneurs</h3>
+    <table>
+      <tr><th>Type</th><th>Longueur</th><th>Largeur</th><th>Hauteur</th><th>Équivalence</th></tr>
+      <tr><td>20 pieds (« 20’ »)</td><td>6,06 m</td><td>2,44 m</td><td>2,59 m</td><td>1 unité de référence</td></tr>
+      <tr><td>40 pieds (« 40’ »)</td><td>12,19 m</td><td>2,44 m</td><td>2,59 m</td><td>2 unités de référence</td></tr>
+    </table>
+    <p class="small">Note : dans les statistiques portuaires, on ne compte jamais les boîtes, mais les « unités équivalentes 20 pieds ». Le sigle anglais de trois lettres vient de <i>twenty-foot equivalent unit</i>.</p>
+  </div>
+
+  <div class="doc">
+    <h3>Document G — Petite énigme de calcul</h3>
+    <p>Un navire a déchargé 3 500 conteneurs de 20 pieds et 1 200 conteneurs de 40 pieds. Combien d'unités de référence (20 pieds) cela représente-t-il ?</p>
+    <p class="small">Réponse détaillée (à vérifier par l'équipe) : (3 500 × 1) + (1 200 × 2) = 5 900 unités de référence. Le nom de l'unité est le sigle à trois lettres cité dans la note ci-dessus.</p>
+  </div>
+
+  <p><label>Mot de passe du verrou 3 :<br><input type="text" id="i3" placeholder="sigle de 3 lettres"></label></p>
+  <p><button class="btn" onclick="chk(3)">Valider le verrou 3</button>
+     <button class="btn ghost" onclick="show(3)">Demander un indice</button></p>
+  <div class="fb" id="f3"></div>
+  <div class="hint" id="h3"><b>Indice 3 :</b> La réponse est un sigle de trois lettres, en anglais, qui n'est pas « TEU » écrit en entier… mais oui, c'est bien l'abréviation de <i>twenty-foot equivalent unit</i>. Écrivez les trois lettres en minuscules, sans points. Le calcul de l'énigme n'est pas nécessaire pour trouver le mot : il sert seulement à comprendre pourquoi l'unité de base est le conteneur de 20 pieds.</div>
+</div>
+
+<!-- ===================== VERROU 4 ===================== -->
+<div class="card" id="c4">
+  <h2>Verrou 4 — La deuxième fonction d'un port mondial : la logistique et les services <span class="badge" id="b4">non validé</span></h2>
+  <p>« Un port mondial ne fait pas que transborder : il concentre des activités qui transforment les marchandises et qui les préparent au transport. On y ajoute de la valeur. »</p>
+
+  <div class="doc">
+    <h3>Document H — Les métiers présents sur la zone portuaire de Rotterdam</h3>
+    <table>
+      <tr><th>Activité</th><th>Part des emplois de la zone</th></tr>
+      <tr><td>Manutention portuaire (portiques, quais, stockage)</td><td>36 %</td></tr>
+      <tr><td>Raffineries, chimie et transformation des produits</td><td>27 %</td></tr>
+      <tr><td>Pilotage, remorquage, avitaillement, douane, sécurité</td><td>17 %</td></tr>
+      <tr><td>Transitaires, courtiers, banques, assurances</td><td>12 %</td></tr>
+      <tr><td>Recherche et formation (universités, centres techniques)</td><td>8 %</td></tr>
+    </table>
+    <p class="small"><span class="bar" style="width:144px"></span> manutention &nbsp; <span class="bar" style="width:108px"></span> transformation &nbsp; <span class="bar" style="width:68px"></span> services aux navires &nbsp; <span class="bar" style="width:48px"></span> services aux marchandises</p>
+  </div>
+
+  <div class="doc">
+    <h3>Document I — Extrait d'article géographique</h3>
+    <p>« Le port ne se contente plus de faire passer : il retient. Les raffineries, les usines chimiques et les plateformes de conditionnement s'installent à l'intérieur même de la zone portuaire, à côté des terminaux. La valeur ajoutée n'est plus créée uniquement dans les usines de l'intérieur : elle naît au bord de l'eau. Un port moderne est donc aussi une <b>plaque tournante logistique</b>, c'est-à-dire un lieu où l'on ne fait plus seulement passer les marchandises, mais où on les prépare, les transforme, les étiquette, les assure et les finance. »</p>
+  </div>
+
+  <p><label>Mot de passe du verrou 4 :<br><input type="text" id="i4" placeholder="un mot, au singulier"></label></p>
+  <p><button class="btn" onclick="chk(4)">Valider le verrou 4</button>
+     <button class="btn ghost" onclick="show(4)">Demander un indice</button></p>
+  <div class="fb" id="f4"></div>
+  <div class="hint" id="h4"><b>Indice 4 :</b> Relisez la fin du document I : l'expression y est écrite en gras, en deux mots. Le mot de passe est le <i>second</i> de ces deux mots, au singulier. Il commence par « logi- » et il désigne la science de l'organisation des flux (transport, stockage, emballage).</div>
+</div>
+
+<!-- ===================== VERROU 5 ===================== -->
+<div class="card" id="c5">
+  <h2>Verrou 5 — La fonction d'interface mondiale <span class="badge" id="b5">non validé</span></h2>
+  <p>« En 2020, un porte-conteneurs de 400 mètres bloque le canal de Suez. Cinq jours plus tard, des usines ferment en Europe faute de pièces détachées. Conclusion du rapport : un port mondial est donc aussi un point de ___ entre les continents. »</p>
+
+  <div class="doc">
+    <h3>Document J — Étude de cas : l'échouement de l'Ever Given</h3>
+    <table>
+      <tr><th>Fait observé</th><th>Échelle</th><th>Conséquence</th></tr>
+      <tr><td>Navire de 400 m échoué dans le canal</td><td>Locale (quelques centaines de m)</td><td>Blocage total de la voie</td></tr>
+      <tr><td>File de centaines de navires en attente</td><td>Régionale (mer Rouge)</td><td>Retards de 3 à 10 jours</td></tr>
+      <tr><td>12 % du commerce mondial détourné ou arrêté</td><td><b>Mondiale</b></td><td>Pénurie de pièces dans les usines d'Europe</td></tr>
+      <tr><td>≈ 9 milliards $ de marchandises bloquées par jour</td><td>Mondiale</td><td>Hausse des prix de détail</td></tr>
+    </table>
+  </div>
+
+  <div class="doc">
+    <h3>Document K — Graphique : délai de livraison avant / après l'incident</h3>
+    <p class="small">Délai moyen Asie → Europe (en jours)</p>
+    <p class="small">Avant : <span class="bar" style="width:130px"></span> 30 j<br>
+       Pendant : <span class="bar" style="width:260px"></span> 60 j<br>
+       Après retour à la normale : <span class="bar" style="width:145px"></span> 33 j</p>
+    <p class="small">Lecture : le délai double pendant le blocage. Un simple point de passage bloqué a donc ralenti la production de tout un continent.</p>
+  </div>
+
+  <p><label>Mot de passe du verrou 5 :<br><input type="text" id="i5" placeholder="un mot (pas « nœud »)"></label></p>
+  <p><button class="btn" onclick="chk(5)">Valider le verrou 5</button>
+     <button class="btn ghost" onclick="show(5)">Demander un indice</button></p>
+  <div class="fb" id="f5"></div>
+  <div class="hint" id="h5"><b>Indice 5 :</b> Le mot attendu n'est pas « nœud » ni « hub ». Cherchez un mot qui appartient à la même famille que « interaction », « dialoguer », « interconnecter » : la façade maritime par laquelle un continent parle avec les autres. Il commence par « inter- ».</div>
+</div>
+
+<!-- ===================== COFFRE ===================== -->
+<div class="card" id="c6">
+  <h2>Coffre final — Assemblage des lettres-clés</h2>
+  <p>Chaque verrou validé libère une lettre. Remettez les 5 lettres dans l'ordre des verrous, puis validez pour ouvrir le rapport de la tutrice.</p>
+  <div id="flags"><span class="flag">Verrou 1 : ?</span><span class="flag">Verrou 2 : ?</span><span class="flag">Verrou 3 : ?</span><span class="flag">Verrou 4 : ?</span><span class="flag">Verrou 5 : ?</span></div>
+  <p style="margin-top:16px"><label>Code final (5 lettres) :<br><input type="text" id="icode" placeholder="ex : abcde"></label></p>
+  <p><button class="btn" onclick="chkCode()">Ouvrir le coffre</button>
+     <button class="btn ghost" onclick="show(6)">Demander un indice</button></p>
+  <div class="fb" id="f6"></div>
+  <div class="hint" id="h6"><b>Indice final :</b> Les lettres ne sont pas dans l'ordre alphabétique : elles sont dans l'ordre des verrous (1 → 5). Si le code est refusé, vérifiez d'abord que les 5 verrous sont bien validés, puis recopiez les lettres affichées ci-dessus sans espace.</div>
+
+  <div class="win" id="win">
+    <h3 style="color:var(--ok)">Rapport déverrouillé — Bravo !</h3>
+    <p>Vous avez reconstitué les 5 éléments d'un grand port mondial :</p>
+    <ol style="text-align:left">
+      <li><b>Le port est une zone d'échange</b> entre la mer et son <b>arrière-pays</b> (hinterland).</li>
+      <li><b>Shanghai</b> est le premier port à conteneurs du monde (≈ 49 M EVP/an).</li>
+      <li>Le trafic se mesure en <b>EVP</b> (twenty-foot equivalent unit).</li>
+      <li>Le port est aussi une <b>plaque tournante logistique</b> qui transforme et ajoute de la valeur.</li>
+      <li>Il est enfin une <b>interface</b> mondiale : ce qui s'y bloque arrête des usines à l'autre bout du monde.</li>
+    </ol>
+    <p><b>À rédiger maintenant (10 min, au choix) :</b> en un paragraphe, expliquez comment ces 5 éléments sont liés entre eux. Mobilisez au moins deux chiffres des documents.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Feuille du professeur — solutions</h2>
+  <p style="font-family:Arial,sans-serif;font-size:.9rem">À ne lire qu'en cas de blocage complet de l'équipe, ou pour la correction finale.</p>
+  <table>
+    <tr><th>Verrou</th><th>Notion</th><th>Mot de passe</th><th>Lettre-clé</th></tr>
+    <tr><td>1</td><td>Zone d'échange / arrière-pays</td><td>hinterland</td><td>A</td></tr>
+    <tr><td>2</td><td>Premier port à conteneurs mondial</td><td>shanghai</td><td>B</td></tr>
+    <tr><td>3</td><td>Unité de mesure du trafic</td><td>evp</td><td>C</td></tr>
+    <tr><td>4</td><td>Fonction logistique</td><td>logistique</td><td>D</td></tr>
+    <tr><td>5</td><td>Fonction d'interface mondiale</td><td>interface</td><td>E</td></tr>
+    <tr><th colspan="3">Code final du coffre</th><th>abcde</th></tr>
+  </table>
+  <p style="font-family:Arial,sans-serif;font-size:.85rem"><b>Variantes acceptées :</b> verrou 1 — <i>hinterland</i> ; verrou 2 — <i>shanghai</i> ; verrou 3 — <i>evp</i> (accepter aussi <i>teu</i>) ; verrou 4 — <i>logistique</i> ; verrou 5 — <i>interface</i>.</p>
+  <p style="font-family:Arial,sans-serif;font-size:.85rem"><b>Répartition du temps conseillée :</b> briefing 5 min — un verrou par 8-9 min (analyse en groupes de 3-4, mise en commun) — coffre final 5 min — rédaction collective 10 min.</p>
+</div>
+
+<div class="card">
+  <h2>Grille d'évaluation (10 points)</h2>
+  <table>
+    <tr><th>Critère</th><th>Indicateurs</th><th>Points</th></tr>
+    <tr><td>Lecture de documents</td><td>Prélève une information dans une carte, un tableau statistique et un texte</td><td>3</td></tr>
+    <tr><td>Notions de géographie</td><td>Emploie correctement arrière-pays, EVP, logistique, interface</td><td>3</td></tr>
+    <tr><td>Chiffres mobilisés</td><td>Cite au moins deux données chiffrées pertinentes</td><td>2</td></tr>
+    <tr><td>Coopération / restitution</td><td>Paragraphe organisé, écriture autonome</td><td>2</td></tr>
+  </table>
+</div>
+
+<footer>Escape game pédagogique — Géographie, les espaces maritimes et les ports mondiaux. Durée 60 min.</footer>
+</div>
+
+<script>
+var codes = {1:'a',2:'b',3:'c',4:'d',5:'e'};
+var pw = {1:['hinterland'],2:['shanghai'],3:['evp','teu'],4:['logistique'],5:['interface']};
+var hintsN = {1:0,2:0,3:0,4:0,5:0,6:0};
+var done = {1:false,2:false,3:false,4:false,5:false};
+
+function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['\u2019\u2013\u2014\-\s\.]/g,'');}
+
+function chk(n){
+  var v = norm(document.getElementById('i'+n).value);
+  var fb = document.getElementById('f'+n);
+  if(!v){fb.className='fb ko';fb.textContent='Saisissez un mot avant de valider.';return;}
+  if(pw[n].indexOf(v)>-1){
+    done[n]=true;
+    fb.className='fb ok';
+    fb.textContent='Verrou '+n+' ouvert ! Lettre-clé : '+codes[n].toUpperCase();
+    document.getElementById('b'+n).textContent='validé';
+    var f=document.getElementById('flags').children[n-1];
+    f.textContent='Verrou '+n+' : '+codes[n].toUpperCase();
+    document.getElementById('h'+n).style.display='none';
+    document.getElementById('i'+n).disabled=true;
+    document.getElementById('c'+n).style.borderTopColor='#2a9d8f';
+  } else if(v==='noeud'||v==='hub'){
+    fb.className='fb ko';
+    fb.textContent='Bonne intuition géographique, mais ce n\'est pas le mot attendu ici. Relisez la consigne du verrou : cherchez un autre terme.';
+  } else {
+    fb.className='fb ko';
+    fb.textContent='Mot de passe incorrect. Analysez les documents une nouvelle fois ou demandez un indice — les indices ne donnent jamais la réponse.';
+  }
+}
+
+function show(n){
+  var h=document.getElementById('h'+n);
+  h.style.display='block';
+}
+
+function chkCode(){
+  var v=norm(document.getElementById('icode').value);
+  var fb=document.getElementById('f6');
+  var all=true;
+  for(var k=1;k<=5;k++){if(!done[k])all=false;}
+  if(v==='abcde'){
+    fb.className='fb ok';
+    fb.textContent='Le coffre s\'ouvre : le rapport est complet !';
+    document.getElementById('win').style.display='block';
+    document.getElementById('win').scrollIntoView({behavior:'smooth'});
+  }else if(!all){
+    fb.className='fb ko';
+    fb.textContent='Le coffre reste fermé : tous les verrous ne sont pas encore ouverts (regardez les lettres affichées).';
+  }else{
+    fb.className='fb ko';
+    fb.textContent='Code refusé. Reprenez les 5 lettres dans l\'ordre des verrous, en minuscules, sans espace.';
+  }
+}
+
+var t=3600;
+function tick(){
+  var m=Math.floor(t/60),s=t%60;
+  document.getElementById('clk').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  if(t>0){t--;}else{document.getElementById('clk').textContent='00:00';}
+}
+tick();setInterval(tick,1000);
+
+document.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){
+    var id=document.activeElement.id;
+    if(id&&id[0]==='i'&&id!=='icode'){chk(parseInt(id[1],10));}
+    else if(id==='icode'){chkCode();}
+  }
+});
+</script>
+</body>
+</html>
